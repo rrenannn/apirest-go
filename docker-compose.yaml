@@ -5,11 +5,10 @@ services:
       - "5433:5432"
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Guinho@01
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your environment}
       POSTGRES_DB: products_apirest
     volumes:
       - ./docker/postgres:/docker-entrypoint-initdb.d
-
 
   api:
     build:
@@ -23,5 +22,5 @@ services:
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: postgres
-      DB_PASSWORD: Guinho@01
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your environment}
       DB_NAME: products_apirest
