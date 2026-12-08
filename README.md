@@ -1,95 +1,88 @@
-# 📦 Desafio: Criar uma API em Go com Echo e SQLC
+# Go Product REST API
 
-Este projeto é uma API RESTful desenvolvida em Go utilizando o framework [Echo](https://echo.labstack.com/), com integração ao banco de dados PostgreSQL via [SQLC](https://docs.sqlc.dev/). A aplicação está containerizada com Docker para facilitar o desenvolvimento e a execução.
+A REST API for product CRUD operations, built with Go and Echo. It uses PostgreSQL for persistence, SQLC-generated database access, Docker Compose for local development, and Swagger UI for API documentation.
 
----
+## Tech stack
 
-## 🚀 Tecnologias
+- Go 1.23
+- Echo
+- PostgreSQL
+- SQLC
+- Docker and Docker Compose
+- Swagger
 
-- [Go](https://golang.org/)
-- [Echo](https://echo.labstack.com/)
-- [PostgreSQL](https://www.postgresql.org/)
-- [SQLC](https://docs.sqlc.dev/)
-- [Docker](https://www.docker.com/)
-- [Swagger (swaggo)](https://github.com/swaggo/swag)
+## Architecture
 
----
+The application separates HTTP controllers, use cases, database repositories, and SQLC-generated database code:
 
-## 📂 Estrutura do Projeto
-
-```
-.
-├── cmd/                # Arquivo main.go (entrada da aplicação)
-├── internal/
-│   ├── db/             # Código gerado pelo SQLC
-│   ├── repository/     # Acesso ao banco de dados
-│   ├── usecase/        # Lógica de negócio
-│   └── controller/        # Controladores HTTP (Echo)
-├── docker-compose.yml
-├── Dockerfile
-├── go.mod / go.sum
-└── README.md
+```text
+cmd/main.go
+internal/controller
+internal/usecase
+internal/repository
+internal/db
+db/queries.sql
+docker/postgres/init.sql
 ```
 
----
+## Run locally
 
-## ⚙️ Como rodar com Docker
+Requirements: Docker with the Compose plugin.
 
-1. **Clone o repositório:**
-   ```bash
-   git clone https://github.com/seu-usuario/seu-repositorio.git
-   cd seu-repositorio
-   ```
+Clone the repository:
 
-2. **Suba os containers com Docker Compose:**
-   ```bash
-   docker-compose up --build
-   ```
+```sh
+git clone https://github.com/rrenannn/apirest-go.git
+cd apirest-go
+```
 
-3. A API estará disponível em: [http://localhost:8080](http://localhost:8080)
+Set a local database password in your shell, then start the API and PostgreSQL:
 
----
+**Bash / Zsh**
 
-## 📌 Endpoints da API
+```sh
+export DB_PASSWORD='choose-a-local-password'
+docker compose up --build
+```
 
-> Exemplo de endpoints disponíveis (substitua conforme seu projeto):
+**PowerShell**
 
-| Método | Rota               | Descrição               |
-|--------|--------------------|-------------------------|
-| GET    | `/products`         | Listar todos os produtos |
-| POST   | `/product`           | Criar um novo produto    |
-| GET    | `/product/:id`       | Buscar produto por ID    |
-| PUT    | `/product/:id`       | Atualizar produto        |
-| DELETE | `/product/:id`       | Deletar produto          |
+```powershell
+$env:DB_PASSWORD = 'choose-a-local-password'
+docker compose up --build
+```
 
----
+The API listens on [http://localhost:8080](http://localhost:8080). PostgreSQL is exposed on port `5433` for local development. Do not commit real credentials.
 
-## 📄 Exemplo de JSON para testes
+## API endpoints
 
-Use esse formato no Postman para fazer um `POST` ou `PUT`:
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/products` | List products |
+| GET | `/product/{id}` | Get a product by ID |
+| POST | `/product` | Create a product |
+| PUT | `/product/{id}` | Update a product |
+| DELETE | `/product/{id}` | Delete a product |
+
+Example request body for `POST /product`:
 
 ```json
 {
-  "nome": "Geladeira",
-  "descricao": "Eletrolux Frost Free",
-  "preco": "3499.99",
-  "data_venda": "2025-02-22T00:00:00Z"
+  "nome": "Refrigerator",
+  "descricao": "Frost-free refrigerator",
+  "preco": 3499.99,
+  "data_venda": "2025-02-22"
 }
 ```
 
-## 📘 Documentação Swagger
+## API documentation
 
-Após rodar o projeto, acesse:
+With the application running, open [Swagger UI](http://localhost:8080/swagger/index.html).
 
-📚 [http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/index.html)
+## SQLC
 
----
+Database queries are defined in `db/queries.sql`. Regenerate the Go database code after changing those queries:
 
-## 🛠 Comandos úteis (com SQLC)
-
-- Gerar o código do banco:
-  ```bash
-  sqlc generate
-  ```
-
-
+```sh
+sqlc generate
+```
